@@ -1,0 +1,488 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Okoshko</title>
+<meta name="description" content="Okoshko, Rusya'daki küçük işletmeler için yapay zekâ yöneticisi: müşterilere MAX, Telegram ve sitenizde 7/24 cevap verir, talep ve randevu alır, belge toplar, zor soruları çalışanınıza devreder.">
+<link rel="alternate" hreflang="ru" href="https://okoshko.siyahkare.workers.dev/">
+<link rel="alternate" hreflang="en" href="https://okoshko.siyahkare.workers.dev/en/">
+<link rel="alternate" hreflang="tr" href="https://okoshko.siyahkare.workers.dev/tr/">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700&family=Manrope:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE occasion: a confident product site for owners of small service businesses
+   IDEA the lit service window (окошко) of a Russian office: always open, a person-like answer behind the glass
+   PICTURE an arched window glowing yellow on a cobalt wall, a live sample chat inside the glass, sector tabs on its sill
+   COLOUR cobalt wall #2340c9, window light #ffd23f, white; ink #121633; night: deep cobalt #0c1440
+   TYPE Unbounded (display, Cyrillic) + Manrope (text)
+   LAYOUT laptop: title and offer top-left, window right, both on the cobalt band; phone: title, window, buttons */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0b1030);--ink:light-dark(#121633,#eef0ff);--soft:light-dark(#4a5078,#b6bce6);--wall:light-dark(#2340c9,#16246e);--wall2:light-dark(#1b33a6,#101b57);--sun:#ffd23f;--sunsoft:light-dark(#fff3c2,#3a3410);--line:light-dark(#dfe2f2,#262d63);--card:light-dark(#f4f6ff,#121a4a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px;scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 Manrope,system-ui,-apple-system,Segoe UI,Roboto,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Unbounded,Manrope,system-ui,sans-serif;line-height:1.08;letter-spacing:-.02em;margin:0;text-wrap:balance}
+h2{font-size:clamp(28px,3.4vw,42px)}
+a{color:inherit}
+.band{padding-block:clamp(40px,5vw,80px);padding-inline:max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:0 22px;border-radius:999px;font:700 16px Manrope,sans-serif;text-decoration:none;border:2px solid transparent;cursor:pointer}
+.btn:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+
+<style>
+.top{background:var(--wall);color:#fff;padding-inline:max(5vw,16px)}
+.nav{max-width:1240px;margin:0 auto;display:flex;flex-wrap:wrap;align-items:center;gap:8px 24px;padding-block:16px}
+.logo{display:flex;align-items:center;gap:10px;font:700 20px Unbounded,sans-serif;text-decoration:none;color:#fff;margin-right:auto}
+.logo svg{flex:none}
+.nav nav{display:flex;flex-wrap:wrap;gap:4px 20px}
+.nav nav a{text-decoration:none;font-weight:600;opacity:.9;padding:10px 0}
+.nav nav a:hover{opacity:1;text-decoration:underline}
+.nav .btn{background:var(--sun);color:#121633}
+.langs{display:flex;gap:2px;background:#ffffff1f;border-radius:999px;padding:3px}
+.langs a{text-decoration:none;font:700 13px Manrope,sans-serif;padding:8px 10px;border-radius:999px;min-width:40px;text-align:center}
+.langs a[aria-current]{background:#fff;color:#2340c9}
+@media(max-width:720px){.nav nav{display:none}}
+</style>
+<header class="top">
+  <div class="nav">
+    <a class="logo" href="#" aria-label="Okoshko, ana sayfa">
+      <svg width="30" height="34" viewBox="0 0 30 34" aria-hidden="true"><path d="M2 32V14a13 13 0 0 1 26 0v18z" fill="#ffd23f"/><path d="M2 32V14a13 13 0 0 1 26 0v18" fill="none" stroke="#fff" stroke-width="3"/><path d="M15 3v29M2 18h26" stroke="#2340c9" stroke-width="2.5"/></svg>
+      Okoshko
+    </a>
+    <nav aria-label="Bölümler">
+      <a href="#demo">Demo</a>
+      <a href="#kak">Nasıl çalışır</a>
+      <a href="#otrasli">Sektörler</a>
+      <a href="#tarify">Fiyatlar</a>
+      <a href="#voprosy">SSS</a>
+    </nav>
+    <div class="langs" aria-label="Dil"><a href="/" lang="ru" data-l="ru">RU</a><a href="/en/" lang="en" data-l="en">EN</a><a href="/tr/" lang="tr" data-l="tr" aria-current="page">TR</a></div>
+    <a class="btn" href="#pilot">Pilota katılın</a>
+  </div>
+</header>
+
+<style>
+.hero{background:var(--wall);color:#fff;padding-top:clamp(16px,3vw,40px);padding-bottom:0;overflow:hidden}
+.hero .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:clamp(24px,4vw,64px);align-items:end}
+.hero h1{font-size:clamp(34px,4.6vw,56px);margin-bottom:20px}
+.hero .lead{font-size:clamp(17px,1.6vw,20px);max-width:34em;color:#e4e8ff;margin:0 0 28px}
+.hero .cta{display:flex;flex-wrap:wrap;gap:12px;margin-bottom:28px}
+.hero .cta .main{background:var(--sun);color:#121633}
+.hero .cta .ghost{border-color:#ffffffa0;color:#fff}
+.facts{display:flex;flex-wrap:wrap;gap:10px 28px;margin:0;padding:0 0 clamp(32px,4vw,56px);list-style:none;color:#e4e8ff;font-size:15px}
+.facts b{display:block;color:#fff;font:700 22px Unbounded,sans-serif;white-space:nowrap}
+.win{position:relative;margin-inline:auto;width:min(100%,540px);background:var(--wall2);border:14px solid #f2f4ff;border-bottom:0;border-radius:270px 270px 0 0;padding:clamp(56px,7vw,90px) clamp(14px,2.4vw,28px) 0;box-shadow:inset 0 0 0 2px #ffffff30}
+.win::before{content:"";position:absolute;inset:0;border-radius:inherit;background:radial-gradient(120% 80% at 50% 10%,#ffe78a,#ffd23f 55%,#f3b81d);z-index:0}
+.plate{position:absolute;top:22px;left:50%;transform:translateX(-50%);background:#121633;color:var(--sun);font:700 13px Manrope,sans-serif;padding:6px 14px;border-radius:8px;white-space:nowrap;z-index:2}
+.chat{position:relative;z-index:1;background:#ffffff;color:#121633;border-radius:18px 18px 0 0;padding:14px 14px 18px;min-height:360px;display:flex;flex-direction:column;gap:10px;box-shadow:0 -6px 0 #ffffff60}
+.chat .who{display:flex;align-items:center;gap:10px;padding-bottom:10px;border-bottom:1px solid #e6e8f5;font-size:14px}
+.chat .who i{width:34px;height:34px;border-radius:50%;background:var(--sun);display:grid;place-items:center;font:700 14px Unbounded,sans-serif;font-style:normal;flex:none}
+.chat .who span{color:#5a6090}
+.msgs{display:flex;flex-direction:column;gap:8px;font-size:15px;line-height:1.45}
+.m{max-width:86%;padding:9px 13px;border-radius:16px;animation:pop .35s ease both}
+.m.c{align-self:flex-end;background:#2340c9;color:#fff;border-bottom-right-radius:4px}
+.m.o{align-self:flex-start;background:#f1f3fb;border-bottom-left-radius:4px}
+.m.h{align-self:center;background:#fff3c2;font-size:13px;border-radius:10px;color:#4a3d00}
+@keyframes pop{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.sill{position:relative;z-index:1;margin:0 -28px;background:#f2f4ff;padding:10px 12px;display:flex;gap:6px;overflow-x:auto;scrollbar-width:none}
+.sill button{flex:none;min-height:40px;border:0;border-radius:999px;padding:0 14px;font:600 14px Manrope,sans-serif;background:transparent;color:#2340c9;cursor:pointer}
+.sill button[aria-pressed=true]{background:#2340c9;color:#fff}
+.note{font-size:13px;color:#c9d0ff;text-align:center;margin:10px 0 0;padding-bottom:16px}
+@media(max-width:860px){.hero .wrap{grid-template-columns:minmax(0,1fr)}.facts{padding-bottom:8px}}
+@media(max-width:600px){.win{border-width:10px;border-bottom:0}.sill{margin:0 -14px}.chat{min-height:330px}}
+</style>
+<section class="band hero">
+  <div class="wrap">
+    <div>
+      <h1>Müşterilerinize 7/24 cevap veren yapay zekâ yöneticisi</h1>
+      <p class="lead">Okoshko MAX'ta, Telegram'da ve sitenizde çalışır: belgelerinize ve fiyat listenize göre cevap verir, randevu alır, dosya toplar, son tarihleri hatırlatır. Zor bir soruyu hemen çalışanınıza devreder.</p>
+      <div class="cta">
+        <a class="btn main" href="#pilot">Pilota katılın</a>
+        <a class="btn ghost" href="#demo">Demoyu deneyin</a>
+      </div>
+      <ul class="facts">
+        <li><b>1 gün</b>hazır paketle kurulum</li>
+        <li><b>MAX, Telegram, site</b>ilk günden kanallar</li>
+        <li><b>7.900 ₽'den</b>aylık</li>
+      </ul>
+    </div>
+    <div>
+      <div class="win">
+        <div class="plate">7/24 açık</div>
+        <div class="chat" aria-live="polite">
+          <div class="who"><i>O</i><div><b id="bizname">Muhasebe firması</b><br><span>yönetici · anında cevap</span></div></div>
+          <div class="msgs" id="msgs"></div>
+        </div>
+        <div class="sill" role="group" aria-label="Sektör seçin" id="tabs"></div>
+      </div>
+      <p class="note">Örnek diyalog. Şirketler, isimler ve fiyatlar örnektir.</p>
+    </div>
+  </div>
+</section>
+
+<style>
+.live{background:var(--sunsoft)}
+.live .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:clamp(24px,4vw,56px);align-items:start}
+.live h2{margin-bottom:14px}
+.live .sub{margin-top:0}
+.live ul{padding-left:20px;color:var(--soft);display:grid;gap:6px;margin:16px 0 0}
+.lc{background:var(--bg);border:1px solid var(--line);border-radius:20px;overflow:hidden;display:flex;flex-direction:column}
+.lc .hd{display:flex;align-items:center;gap:10px;padding:12px 16px;border-bottom:1px solid var(--line);font-size:14px}
+.lc .hd i{width:34px;height:34px;border-radius:50%;background:var(--sun);color:#121633;display:grid;place-items:center;font:700 14px Unbounded,sans-serif;font-style:normal;flex:none}
+.lc .hd span{color:var(--soft)}
+.lm{height:380px;overflow-y:auto;padding:14px;display:flex;flex-direction:column;gap:8px;font-size:15px;line-height:1.45}
+.lm .m.o{background:var(--card);color:var(--ink)}
+.lm .m.h{background:#fff3c2;color:#4a3d00}
+.lm .m.e{align-self:center;background:transparent;border:1px dashed var(--line);color:var(--soft);font-size:14px}
+.typing{align-self:flex-start;color:var(--soft);font-size:14px;padding:4px 2px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;padding:0 14px 12px}
+.chips button{min-height:40px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);border-radius:999px;padding:0 14px;font:600 14px Manrope,sans-serif;cursor:pointer}
+.lc .lf{display:flex;gap:8px;padding:12px;border:0;border-top:1px solid var(--line);border-radius:0;background:transparent}
+.lf input{flex:1;min-height:48px}
+.lf button{background:var(--wall);color:#fff;min-width:48px}
+.lf button:disabled{opacity:.5;cursor:default}
+.warn{font-size:13px;color:var(--soft);padding:0 16px 12px;margin:0}
+@media(max-width:820px){.live .wrap{grid-template-columns:minmax(0,1fr)}.lm{height:340px}}
+</style>
+<section class="band live" id="demo">
+  <div class="wrap">
+    <div>
+      <h2>Canlı demoyu deneyin</h2>
+      <p class="sub">Bu gerçek bir yapay zekâ yöneticisi. Smolensk'teki SmolBiz muhasebe firması adına cevap verir ve yalnızca sitesinde yayınlananları bilir. Türkçe, Rusça veya İngilizce yazabilirsiniz.</p>
+      <ul>
+        <li>Fiyatları, Rusya'da şirket kurma süresini veya Belarus'tan ithalatta KDV'yi sorun</li>
+        <li>Danışmanlık randevusu isteyin</li>
+        <li>Sitede olmayan bir şey sorun: bot soruyu bir çalışana devreder</li>
+      </ul>
+    </div>
+    <div class="lc">
+      <div class="hd"><i>O</i><div><b>SmolBiz</b><br><span>yapay zekâ yöneticisi · demo</span></div></div>
+      <div class="lm" id="lm" aria-live="polite"><div class="m o">Merhaba! SmolBiz'in yöneticisiyim. Rusya'da şirket kurma, muhasebe ve Belarus'tan ithalat konularında yardımcı olabilirim. Ne öğrenmek istersiniz?</div></div>
+      <div class="chips" id="chips">
+        <button type="button">Rusya'da şirket (OOO) kurmak ne kadar?</button>
+        <button type="button">Belarus'tan ithalatta KDV nasıl ödenir?</button>
+        <button type="button">Danışmanlık almak istiyorum</button>
+      </div>
+      <form class="lf" id="lf" autocomplete="off">
+        <label for="lq" class="sr" style="position:absolute;left:-9999px">Sorunuz</label>
+        <input id="lq" maxlength="600" placeholder="Sorunuzu yazın…">
+        <button class="btn" type="submit" id="ls" aria-label="Gönder">→</button>
+      </form>
+      <p class="warn">Demo: kişisel veri girmeyin. Yazışmalar kaydedilmez. Demoda yabancı bir dil modeli kullanılır; gerçek sürümde veriler Rusya'da işlenir.</p>
+    </div>
+  </div>
+</section>
+
+<style>
+.steps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:24px;margin-top:36px;padding:0;list-style:none;counter-reset:s}
+.steps li{position:relative;padding-top:64px}
+.steps li::before{counter-increment:s;content:counter(s);position:absolute;top:0;left:0;width:48px;height:48px;border-radius:50% 50% 8px 8px;background:var(--sun);color:#121633;display:grid;place-items:center;font:700 20px Unbounded,sans-serif}
+.steps li:not(:last-child)::after{content:"";position:absolute;top:24px;left:60px;right:-12px;border-top:2px dashed var(--line)}
+.steps h3{font-size:19px;margin-bottom:8px}
+.steps p{margin:0;color:var(--soft)}
+.sub{color:var(--soft);max-width:44em;margin:14px 0 0}
+@media(max-width:900px){.steps{grid-template-columns:repeat(2,minmax(0,1fr))}.steps li::after{display:none}}
+@media(max-width:520px){.steps{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section class="band" id="kak">
+  <div class="wrap">
+    <h2>Okoshko nasıl çalışır</h2>
+    <p class="sub">Bir bot kurucusunda bot tasarlamazsınız. Sektörünüze hazır bir paketi bağlar, sizin bilgilerinizle doldururuz.</p>
+    <ol class="steps">
+      <li><h3>Kanalları bağlarız</h3><p>Şirketiniz adına MAX ve Telegram botu, sitenizde bir sohbet penceresi. Numara ve hesap sizde kalır.</p></li>
+      <li><h3>Bilgilerinizi yükleriz</h3><p>Fiyat listesi, hizmetler, sık sorulan sorular, belge listeleri, çalışma saatleri. Yalnızca bunlara göre cevap verir.</p></li>
+      <li><h3>Okoshko çalışmaya başlar</h3><p>Cevap verir, randevu alır, dosya kabul eder, müşterilere ziyaret ve son tarihleri hatırlatır.</p></li>
+      <li><h3>Zor sorular çalışana</h3><p>Cevap belgelerinizde yoksa bot uydurmaz, görüşmeyi bir insana devreder.</p></li>
+    </ol>
+  </div>
+</section>
+
+<style>
+.sectors{background:var(--card)}
+.rows{margin-top:32px;border-top:2px solid var(--ink)}
+.row{display:grid;grid-template-columns:minmax(0,15em) minmax(0,1fr) auto;gap:8px 32px;align-items:baseline;padding:20px 0;border-bottom:1px solid var(--line)}
+.row h3{font-size:19px}
+.row p{margin:0;color:var(--soft)}
+.tag{font-size:14px;font-weight:700;padding:4px 12px;border-radius:999px;background:var(--sunsoft);white-space:nowrap;justify-self:start}
+.tag.later{background:transparent;border:1px solid var(--line);color:var(--soft)}
+@media(max-width:720px){.row{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section class="band sectors" id="otrasli">
+  <div class="wrap">
+    <h2>Sektörünüze hazır paketler</h2>
+    <p class="sub">Çekirdek aynı: cevaplar, talepler, hatırlatmalar, çalışana devir. Paket, işletmenizin özel ihtiyaçlarını ekler.</p>
+    <div class="rows">
+      <div class="row"><h3>Muhasebe</h3><p>Belgeleri toplar, beyanname tarihlerini hatırlatır, hizmet ücretlerini cevaplar, danışmanlık randevusu alır.</p><span class="tag">Pilotta mevcut</span></div>
+      <div class="row"><h3>Klinikler ve güzellik salonları</h3><p>Randevu alır, ziyareti onaylar ve hatırlatır, fiyat ve hazırlık sorularını cevaplar.</p><span class="tag">Pilotta mevcut</span></div>
+      <div class="row"><h3>Hukuk ve danışmanlık</h3><p>Ön görüşme yapar, belge listesi verir, dosyayı kısa bir özetle avukata devreder.</p><span class="tag later">2027</span></div>
+      <div class="row"><h3>Gümrük ve şirket kurulumu</h3><p>Belarus'tan gelen müşteriyi adım adım yönlendirir: kayıt, ithalatta KDV, belgeler.</p><span class="tag later">2027</span></div>
+      <div class="row"><h3>Oto servisler</h3><p>İşçilik ücretini ve süresini cevaplar, uygun saate randevu verir, araç hazır olunca haber verir.</p><span class="tag later">2027</span></div>
+    </div>
+  </div>
+</section>
+
+<style>
+.why .wrap{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:32px;margin-top:0}
+.why h2{grid-column:1/-1}
+.why article{border-top:6px solid var(--wall);padding-top:18px}
+.why h3{font-size:20px;margin-bottom:10px}
+.why p{margin:0;color:var(--soft)}
+@media(max-width:820px){.why .wrap{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section class="band why">
+  <div class="wrap">
+    <h2>Neden sıradan bir sohbet botu değil de Okoshko</h2>
+    <article><h3>Yalnızca sizin bilgilerinizden cevap verir</h3><p>Cevaplar belgelerinize ve fiyat listenize dayanır. Cevap yoksa soru uydurulmaz, çalışana gider.</p></article>
+    <article><h3>MAX ve Rusya'da kalan veriler</h3><p>Rusya'nın ulusal mesajlaşma uygulaması MAX'ta çalışır. Veriler, 152-FZ yasasına uygun olarak Yandex Cloud'un Rusya'daki veri merkezlerinde saklanır.</p></article>
+    <article><h3>Bir günde kurulum, yazılımcı gerekmez</h3><p>Bot kurucusunda senaryo yerine hazır sektör paketi. Biz kurarız, siz cevapları kontrol edip açarsınız.</p></article>
+  </div>
+</section>
+
+<style>
+.prices{background:var(--wall);color:#fff}
+.prices .sub{color:#dbe0ff}
+.plans{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px;margin-top:32px;align-items:stretch}
+.plan{background:#ffffff;color:#121633;border-radius:20px;padding:26px;display:flex;flex-direction:column;gap:14px}
+.plan.best{box-shadow:0 0 0 4px var(--sun)}
+.plan h3{font-size:22px}
+.plan .p{font:700 clamp(30px,3vw,38px) Unbounded,sans-serif;white-space:nowrap}
+.plan .p small{font:600 16px Manrope,sans-serif;color:#5a6090}
+.plan ul{margin:0;padding-left:20px;display:grid;gap:6px;flex:1}
+.plan .btn{background:#2340c9;color:#fff;align-self:start}
+.plan.best .btn{background:var(--sun);color:#121633}
+.badge{align-self:start;background:var(--sun);border-radius:999px;padding:3px 12px;font-size:14px;font-weight:700}
+.extra{margin:24px 0 0;color:#dbe0ff;font-size:15px}
+.ent{margin-top:20px;border:2px solid #ffffff70;border-radius:20px;padding:26px;display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr) auto;gap:16px 32px;align-items:center}
+.ent h3{font-size:22px;margin-bottom:6px}
+.ent p{margin:0;color:#dbe0ff}
+.ent ul{margin:0;padding-left:20px;display:grid;gap:4px}
+.ent .btn{background:#fff;color:#121633}
+@media(max-width:900px){.ent{grid-template-columns:minmax(0,1fr)}.ent .btn{justify-self:start}}
+@media(max-width:900px){.plans{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section class="band prices" id="tarify">
+  <div class="wrap">
+    <h2>Fiyatlar</h2>
+    <p class="sub">Pilot dönemi fiyatları, KDV dahil. Aylık ödeme, uzun sözleşme yok.</p>
+    <div class="plans">
+      <div class="plan"><h3>Start</h3><div class="p">7 900 ₽<small> / ay</small></div><ul><li>MAX veya Telegram botu</li><li>Ayda 100 görüşmeye kadar</li><li>Bilgi tabanında 50 belgeye kadar</li><li>Çalışana devir</li></ul><a class="btn" href="#pilot" data-plan="Start">Seç</a></div>
+      <div class="plan best"><span class="badge">En uygun</span><h3>Business</h3><div class="p">17 900 ₽<small> / ay</small></div><ul><li>MAX, Telegram ve site sohbeti</li><li>Ayda 300 görüşmeye kadar</li><li>Randevu ve müşteri hatırlatmaları</li><li>Belge ve dosya kabulü</li></ul><a class="btn" href="#pilot" data-plan="Business">Seç</a></div>
+      <div class="plan"><h3>Pro</h3><div class="p">44 900 ₽<small> / ay</small></div><ul><li>Business'taki her şey</li><li>Ayda 800 görüşmeye kadar</li><li>amoCRM veya Bitrix24 entegrasyonu</li><li>Talep raporları</li></ul><a class="btn" href="#pilot" data-plan="Pro">Seç</a></div>
+    </div>
+    <div class="ent">
+      <div><h3>Anahtar teslim kurulum</h3><p>Klinik zincirleri, şubeli ve karmaşık süreçli şirketler için. Fiyat projeye göre: kurulum 90.000 ₽'den, destek ayda 35.000 ₽'den başlar.</p></div>
+      <ul><li>1C ve CRM'inizle entegrasyon</li><li>Süreçlerinize özel senaryolar</li><li>Birden fazla şube ve departman</li><li>Garantili tepki süresi (SLA)</li></ul>
+      <a class="btn" href="#pilot" data-plan="Anahtar teslim kurulum">Projeyi görüşelim</a>
+    </div>
+    <p class="extra">Limit aşımı: görüşme başına 55 ₽. Kurulum ve belgelerinizin yüklenmesi: tek seferlik 22.500 ₽. Pilot katılımcılarına ilk ay ücretsiz.</p>
+  </div>
+</section>
+
+<style>
+.faq .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);gap:32px}
+details{border-bottom:1px solid var(--line);padding:16px 0}
+details:first-of-type{border-top:2px solid var(--ink)}
+summary{cursor:pointer;font-weight:700;font-size:18px;list-style:none;display:flex;justify-content:space-between;gap:16px;min-height:28px}
+summary::after{content:"+";font:700 22px Unbounded,sans-serif;color:var(--wall)}
+details[open] summary::after{content:"–"}
+details p{margin:10px 0 0;color:var(--soft)}
+@media(max-width:820px){.faq .wrap{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section class="band faq" id="voprosy">
+  <div class="wrap">
+    <h2>Sık sorulan sorular</h2>
+    <div>
+      <details open><summary>Bot cevabı bilmezse ne olur?</summary><p>Dürüstçe kontrol edeceğini söyler ve görüşmeyi MAX veya e-posta ile çalışanınıza devreder. Müşteri uydurma bir cevap almaz.</p></details>
+      <details><summary>Yazılımcıya ihtiyacımız var mı?</summary><p>Hayır. MAX'ı ve sitenizi bağlar, belgelerinizi yükler, cevapları sizinle birlikte kontrol ederiz. Sizin yapmanız gereken tek şey MAX'ta şirket hesabınızı doğrulamak.</p></details>
+      <details><summary>Müşteri verileri nerede saklanıyor?</summary><p>Yandex Cloud'un Rusya'daki veri merkezlerinde. Her şirketle kişisel verilerin işlenmesine ilişkin bir sözleşme imzalarız.</p></details>
+      <details><summary>Hangi mesajlaşma uygulamaları destekleniyor?</summary><p>MAX, Telegram ve sitenizdeki sohbet penceresi. Belaruslu müşteriler genelde Telegram'ı ve siteyi tercih eder. WhatsApp, Rusya'daki kısıtlamalar nedeniyle ayrıca görüşülür.</p></details>
+      <details><summary>Pilot nasıl işliyor?</summary><p>İlk ay ücretsiz: sektörünüze göre paketi kurarız, siz gerçek görüşmeleri izlersiniz. Abonelik kararını sonra verirsiniz.</p></details>
+    </div>
+  </div>
+</section>
+
+<style>
+.pilot{background:var(--card)}
+.pilot .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:clamp(24px,4vw,56px);align-items:start}
+.pilot ul{padding-left:20px;color:var(--soft);display:grid;gap:6px}
+form{background:var(--bg);border-radius:20px;padding:clamp(20px,3vw,32px);display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;border:1px solid var(--line)}
+.f{display:grid;gap:6px}
+.f.w{grid-column:1/-1}
+label{font-weight:700;font-size:15px}
+input,select,textarea{font:16px Manrope,sans-serif;min-height:48px;padding:10px 14px;border-radius:12px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);width:100%}
+textarea{min-height:96px;resize:vertical}
+form .btn{background:var(--wall);color:#fff;grid-column:1/-1;justify-self:start}
+.err{color:#d23b2a;font-size:14px;min-height:0;margin:0}
+.done{grid-column:1/-1;background:var(--sunsoft);border-radius:14px;padding:16px;display:none}
+.done.show{display:block}
+.done p{margin:0 0 10px}
+.done .row2{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.done .btn{grid-column:auto;min-height:44px}
+.done .btn.alt{background:transparent;border-color:var(--wall);color:var(--ink)}
+@media(max-width:820px){.pilot .wrap{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:520px){form{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section class="band pilot" id="pilot">
+  <div class="wrap">
+    <div>
+      <h2>Pilot şirket olun</h2>
+      <p class="sub">Pilota muhasebe, sağlık ve güzellik sektörlerinden sınırlı sayıda şirket alıyoruz.</p>
+      <ul>
+        <li>İlk ay ücretsiz</li>
+        <li>Fiyat listenize ve belgelerinize göre kurulum</li>
+        <li>Kurulumda ekipten birebir destek</li>
+      </ul>
+    </div>
+    <form id="form" novalidate>
+      <div class="f"><label for="name">Ad</label><input id="name" name="name" autocomplete="name" required></div>
+      <div class="f"><label for="company">Şirket</label><input id="company" name="company" autocomplete="organization" required></div>
+      <div class="f"><label for="sector">Sektör</label><select id="sector" name="sector"><option>Muhasebe</option><option>Klinik</option><option>Güzellik salonu</option><option>Hukuk ve danışmanlık</option><option>Gümrük ve şirket kurulumu</option><option>Oto servis</option><option>Diğer</option></select></div>
+      <div class="f"><label for="plan">Paket</label><select id="plan" name="plan"><option>Henüz bilmiyorum</option><option>Start</option><option>Business</option><option>Pro</option><option>Anahtar teslim kurulum</option></select></div>
+      <div class="f"><label for="phone">Telefon, MAX veya Telegram</label><input id="phone" name="phone" type="tel" autocomplete="tel" inputmode="tel" required></div>
+      <div class="f"><label for="city">Şehir</label><input id="city" name="city" autocomplete="address-level2"></div>
+      <div class="f w"><label for="msg">Okoshko'ya hangi işi bırakmak istersiniz?</label><textarea id="msg" name="msg" placeholder="Örneğin: akşamları ve hafta sonları fiyat sorularını cevaplamak ve randevu almak"></textarea></div>
+      <p class="err f w" id="err" role="alert"></p>
+      <button class="btn" type="submit">Başvuruyu gönder</button>
+      <div class="done" id="done">
+        <p>Başvurunuz hazır. E-postayla şu adrese gönderin: <b>onurmutlu@gmail.com</b> — bir iş günü içinde cevap veririz.</p>
+        <div class="row2"><a class="btn" id="mail" href="mailto:onurmutlu@gmail.com">E-postayı aç</a><button class="btn alt" type="button" id="copy">Metni kopyala</button><span id="copied" aria-live="polite"></span></div>
+      </div>
+    </form>
+  </div>
+</section>
+
+<style>
+footer{background:var(--wall2);color:#dbe0ff;font-size:15px}
+footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:16px;align-items:center}
+footer b{color:#fff;font:700 18px Unbounded,sans-serif}
+</style>
+<footer class="band">
+  <div class="wrap">
+    <div><b>Okoshko</b><br>Küçük işletmeler için yapay zekâ yöneticisi. Bir SiyahKare ürünü.</div>
+    <div>E-posta: onurmutlu@gmail.com</div>
+  </div>
+</footer>
+
+<script>
+{
+  const S = {
+    'Muhasebe': {n:'Muhasebe firması', m:[
+      ['c','İyi akşamlar! Şahıs şirketi açmak istiyorum. Hangi belgeler gerekiyor?'],
+      ['o','Merhaba! Pasaport ve vergi numarası yeterli, başvuru formunu biz hazırlarız. Sizi ücretsiz danışmanlığa yazayım mı?'],
+      ['c','Evet, yarın öğleden sonra'],
+      ['o','Yarın 14:00 ve 16:30 boş. 14:00\'e yazayım mı?'],
+      ['c','Evet'],
+      ['o','Tamam: yarın 14:00. Sabah MAX\'tan hatırlatma gönderirim.']]},
+    'Klinik': {n:'Tıp merkezi', m:[
+      ['c','Gastroenteroloji muayenesi ne kadar?'],
+      ['o','İlk muayene 2.400 ₽. En yakın boşluklar: perşembe 9:30 ve cuma 17:00.'],
+      ['c','Perşembe uygun. Yanımda bir şey getireyim mi?'],
+      ['o','Pasaportunuz ve varsa önceki tahlil sonuçlarınız.'],
+      ['o','Sizi perşembe 9:30\'a yazdım. Bir gün önce akşam hatırlatırım.']]},
+    'Hukuk': {n:'Hukuk bürosu', m:[
+      ['c','Bir tedarikçi 380 bin rublelik ihtarname gönderdi. Ne yapmalıyız?'],
+      ['o','İhtarname ne zaman geldi ve bu tedarikçiyle sözleşmeniz var mı?'],
+      ['c','Bir hafta önce, sözleşme var'],
+      ['o','Sözleşmeyi ve ihtarnameyi buraya gönderin. Konuyu avukatımız Anna Hanım\'a iletiyorum, bugün 18:00\'e kadar dönüş yapacak.'],
+      ['h','Görüşme çalışana devredildi']]},
+    'Gümrük': {n:'Dış ticaret desteği', m:[
+      ['c','Minsk\'ten ekipman getiriyoruz. KDV\'yi nereye ödeyeceğiz?'],
+      ['o','Belarus\'tan ithalatta KDV gümrükte değil, vergi dairesine ödenir: beyanname ve ödeme izleyen ayın 20\'sine kadar.'],
+      ['c','Belgeleri kim hazırlayacak?'],
+      ['o','Biz hazırlarız: beyanname ve ithalat bildirimi. Sözleşmeyi ve irsaliyeyi gönderin, uzmana ileteyim.'],
+      ['h','Görüşme çalışana devredildi']]},
+    'Oto servis': {n:'Oto servis', m:[
+      ['c','Kia Rio\'nun ön balatalarını değiştirmek ne kadar?'],
+      ['o','İşçilik 1.500 ₽, yaklaşık bir saat. Balataları kendiniz getirebilir ya da bizden alabilirsiniz.'],
+      ['c','Cumartesi uygun saat var mı?'],
+      ['o','Cumartesi 10:00 ve 13:00 boş. 10:00\'a yazayım mı?'],
+      ['c','Evet'],
+      ['o','Yazdım. Cuma akşamı hatırlatırım.']]}
+  };
+  const tabs = document.getElementById('tabs');
+  const box = document.getElementById('msgs');
+  const nameEl = document.getElementById('bizname');
+  const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let timers = [];
+  const esc = s => s.replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  tabs.innerHTML = Object.keys(S).map((k,i) => `<button type="button" aria-pressed="${i===0}" data-k="${esc(k)}">${esc(k)}</button>`).join('');
+  const play = k => {
+    timers.forEach(clearTimeout); timers = [];
+    box.innerHTML = '';
+    nameEl.textContent = S[k].n;
+    S[k].m.forEach(([t,txt],i) => {
+      const add = () => { const d = document.createElement('div'); d.className = 'm ' + t; d.textContent = txt; box.appendChild(d); };
+      if (still) add(); else timers.push(setTimeout(add, i * 1100));
+    });
+  };
+  tabs.addEventListener('click', e => {
+    const b = e.target.closest('button'); if (!b) return;
+    tabs.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', String(x === b)));
+    play(b.dataset.k);
+  });
+  play('Muhasebe');
+
+  const lm = document.getElementById('lm'), lf = document.getElementById('lf'), lq = document.getElementById('lq'), ls = document.getElementById('ls'), chips = document.getElementById('chips');
+  const hist = [];
+  let busy = false, userCount = 0;
+  const bubble = (cls, text) => { const d = document.createElement('div'); d.className = 'm ' + cls; d.textContent = text; lm.appendChild(d); lm.scrollTop = lm.scrollHeight; return d; };
+  const ERR = {
+    not_configured: 'Canlı demo yakında çalışacak. Bu arada yukarıdaki örnek diyaloğa bakın.',
+    rate_limited: 'Arka arkaya çok fazla mesaj. Bir dakika sonra tekrar deneyin.',
+    model_error: 'Cevap alınamadı. Lütfen tekrar deneyin.',
+  };
+  const ask = async (text) => {
+    text = text.trim().slice(0, 600);
+    if (!text || busy) return;
+    if (userCount >= 8) { bubble('e', 'Demo 8 soruyla sınırlı. Devam etmek için pilota başvurun.'); return; }
+    busy = true; ls.disabled = true; userCount++;
+    chips.style.display = 'none';
+    bubble('c', text); hist.push({ role: 'user', content: text });
+    const t = document.createElement('div'); t.className = 'typing'; t.textContent = 'Yönetici yazıyor…'; lm.appendChild(t); lm.scrollTop = lm.scrollHeight;
+    try {
+      const r = await fetch('/api/chat', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ messages: hist.slice(-12), lang: document.documentElement.lang }) });
+      const d = await r.json().catch(() => ({}));
+      t.remove();
+      if (!r.ok || !d.reply) { hist.pop(); userCount--; bubble('e', ERR[d.error] || ERR.model_error); }
+      else {
+        bubble('o', d.reply); hist.push({ role: 'assistant', content: d.reply });
+        if (d.handoff) bubble('h', 'Görüşme bir çalışana devredildi (demoda temsili)');
+      }
+    } catch (x) { t.remove(); hist.pop(); userCount--; bubble('e', 'Bağlantı yok. Demo yalnızca Okoshko sitesinde çalışır.'); }
+    busy = false; ls.disabled = false; lq.focus();
+  };
+  lf.addEventListener('submit', e => { e.preventDefault(); const v = lq.value; lq.value = ''; ask(v); });
+  chips.addEventListener('click', e => { const b = e.target.closest('button'); if (b) ask(b.textContent); });
+
+  document.querySelectorAll('[data-plan]').forEach(a => a.addEventListener('click', () => { document.getElementById('plan').value = a.dataset.plan; }));
+
+  const form = document.getElementById('form');
+  const err = document.getElementById('err');
+  const done = document.getElementById('done');
+  let text = '';
+  form.addEventListener('submit', e => {
+    e.preventDefault();
+    const v = id => document.getElementById(id).value.trim();
+    if (!v('name') || !v('company') || !v('phone')) { err.textContent = 'Lütfen ad, şirket ve telefon alanlarını doldurun.'; return; }
+    err.textContent = '';
+    const F = ['Okoshko pilot başvurusu', 'Ad', 'Şirket', 'Sektör', 'Paket', 'Telefon, MAX veya Telegram', 'Şehir', 'İhtiyaç'];
+    text = [F[0], ...['name','company','sector','plan','phone','city','msg'].map((id, i) => F.at(i + 1) + ': ' + v(id))].join('\n');
+    document.getElementById('mail').href = 'mailto:onurmutlu@gmail.com?subject=' + encodeURIComponent('Okoshko pilot: ' + v('company')) + '&body=' + encodeURIComponent(text);
+    done.classList.add('show');
+    done.scrollIntoView({block:'nearest'});
+  });
+  document.getElementById('copy').addEventListener('click', async () => {
+    const out = document.getElementById('copied');
+    try { await navigator.clipboard.writeText(text); out.textContent = 'Kopyalandı'; }
+    catch (x) { out.textContent = 'Kopyalanamadı, metni elle seçin'; }
+  });
+}
+</script>
+</body>
+</html>

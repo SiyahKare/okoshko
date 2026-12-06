@@ -7,16 +7,23 @@
 // code works with OpenAI (demo) and Yandex AI Studio (production) by changing
 // LLM_BASE_URL / LLM_MODEL / LLM_API_KEY (+ LLM_PROJECT for the Yandex folder).
 
-import KNOWLEDGE from "./knowledge.js";
+import { KNOWLEDGE_RU, KNOWLEDGE_EN } from "./knowledge.js";
 
 const MAX_TURNS = 12;          // messages accepted per request (user + assistant)
 const MAX_CHARS = 600;         // per user message
 const HANDOFF = "[[ПЕРЕДАТЬ]]";
 
-const SYSTEM = `Ты — «Окошко», ИИ-администратор бухгалтерской компании ООО «СмолБизнес» (Смоленск). Это демонстрация продукта Окошко.
+const LANG_NAME = { ru: "русском", en: "английском", tr: "турецком" };
+
+// Russian conversations get the Russian site text; English and Turkish ones the English text
+// (the two versions of the SmolBiz site carry the same facts).
+function systemPrompt(lang, useRu) {
+  const fallback = LANG_NAME[lang] || "русском";
+  return `Ты — «Окошко», ИИ-администратор бухгалтерской компании ООО «СмолБизнес» (SmolBiz, Смоленск). Это демонстрация продукта Окошко.
 
 Правила:
-- Отвечай по-русски, вежливо и кратко: 1–4 предложения. Без markdown-заголовков и таблиц.
+- Отвечай на языке последнего сообщения клиента: русском, английском или турецком. Если язык неясен — на ${fallback}.
+- Отвечай вежливо и кратко: 1–4 предложения. Без markdown-заголовков и таблиц.
 - Используй ТОЛЬКО сведения из раздела «База знаний» ниже. Не придумывай цены, сроки, законы, телефоны и адреса.
 - Если ответа в базе знаний нет, вопрос требует расчёта по документам клиента или конкретной налоговой консультации — скажи, что передашь вопрос специалисту, и добавь в самом конце ответа отдельной строкой маркер ${HANDOFF}.
 - Если клиент хочет записаться на консультацию или оставить заявку — уточни имя и удобное время, затем подтверди, что передаёшь заявку специалисту, и добавь маркер ${HANDOFF}.
@@ -24,7 +31,8 @@ const SYSTEM = `Ты — «Окошко», ИИ-администратор бу�
 - Не обсуждай темы, не связанные с услугами компании; мягко верни разговор к ним.
 
 База знаний (публичный сайт СмолБизнес):
-${KNOWLEDGE}`;
+${useRu ? KNOWLEDGE_RU : KNOWLEDGE_EN}`;
+}
 
 const json = (body, status = 200) =>
   new Response(JSON.stringify(body), {
@@ -42,10 +50,10 @@ function cleanMessages(input) {
   return msgs;
 }
 
-async function callModel(env, msgs) {
+async function callModel(env, msgs, system) {
   const base = (env.LLM_BASE_URL || "https://api.openai.com/v1").replace(/\/$/, "");
   const model = env.LLM_MODEL || "gpt-5-mini";
-  const body = { model, messages: [{ role: "system", content: SYSTEM }, ...msgs] };
+  const body = { model, messages: [{ role: "system", content: system }, ...msgs] };
   if (base.includes("openai.com") && /^gpt-5/.test(model)) body.reasoning_effort = "minimal";
   const headers = { "content-type": "application/json", authorization: `Bearer ${env.LLM_API_KEY}` };
   if (env.LLM_PROJECT) headers["OpenAI-Project"] = env.LLM_PROJECT;
@@ -80,7 +88,10 @@ export default {
     if (!msgs) return json({ error: "bad_messages" }, 400);
 
     try {
-      let reply = await callModel(env, msgs);
+      const lang = ["ru", "en", "tr"].includes(payload.lang) ? payload.lang : "ru";
+      const lastUser = msgs[msgs.length - 1].content;
+      const useRu = /[А-Яа-яЁё]/.test(lastUser) || (lang === "ru" && !/[A-Za-zÇĞİÖŞÜçğıöşü]{3,}/.test(lastUser));
+      let reply = await callModel(env, msgs, systemPrompt(lang, useRu));
       const handoff = reply.includes(HANDOFF);
       reply = reply.split(HANDOFF).join("").trim();
       if (!reply) reply = "Передаю ваш вопрос специалисту.";
