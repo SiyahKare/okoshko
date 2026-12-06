@@ -197,6 +197,12 @@ a{color:inherit}
 .plan.best .btn{background:var(--sun);color:#121633}
 .badge{align-self:start;background:var(--sun);border-radius:999px;padding:3px 12px;font-size:14px;font-weight:700}
 .extra{margin:24px 0 0;color:#dbe0ff;font-size:15px}
+.ent{margin-top:20px;border:2px solid #ffffff70;border-radius:20px;padding:26px;display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr) auto;gap:16px 32px;align-items:center}
+.ent h3{font-size:22px;margin-bottom:6px}
+.ent p{margin:0;color:#dbe0ff}
+.ent ul{margin:0;padding-left:20px;display:grid;gap:4px}
+.ent .btn{background:#fff;color:#121633}
+@media(max-width:900px){.ent{grid-template-columns:minmax(0,1fr)}.ent .btn{justify-self:start}}
 @media(max-width:900px){.plans{grid-template-columns:minmax(0,1fr)}}
 </style>
 <section class="band prices" id="tarify">
@@ -207,6 +213,11 @@ a{color:inherit}
       <div class="plan"><h3>Старт</h3><div class="p">7 900 ₽<small> / мес</small></div><ul><li>Бот в MAX</li><li>До 100 диалогов в месяц</li><li>До 50 документов в базе знаний</li><li>Передача сотруднику</li></ul><a class="btn" href="#pilot" data-plan="Старт">Выбрать</a></div>
       <div class="plan best"><span class="badge">Оптимально</span><h3>Бизнес</h3><div class="p">17 900 ₽<small> / мес</small></div><ul><li>MAX и окно чата на сайте</li><li>До 300 диалогов в месяц</li><li>Запись и напоминания клиентам</li><li>Приём документов и файлов</li></ul><a class="btn" href="#pilot" data-plan="Бизнес">Выбрать</a></div>
       <div class="plan"><h3>Про</h3><div class="p">44 900 ₽<small> / мес</small></div><ul><li>Всё из тарифа Бизнес</li><li>До 800 диалогов в месяц</li><li>Интеграция с amoCRM или Битрикс24</li><li>Отчёты по обращениям</li></ul><a class="btn" href="#pilot" data-plan="Про">Выбрать</a></div>
+    </div>
+    <div class="ent">
+      <div><h3>Внедрение под ключ</h3><p>Для сетей клиник, компаний с филиалами и сложными процессами. Стоимость — по оценке проекта, внедрение от 90 000 ₽, сопровождение от 35 000 ₽ в месяц.</p></div>
+      <ul><li>Интеграция с 1С и вашей CRM</li><li>Сценарии под ваши процессы</li><li>Несколько филиалов и отделов</li><li>Гарантированное время реакции (SLA)</li></ul>
+      <a class="btn" href="#pilot" data-plan="Внедрение под ключ">Обсудить проект</a>
     </div>
     <p class="extra">Сверх лимита — 55 ₽ за диалог. Настройка и загрузка ваших материалов — 22 500 ₽ разово. Для участников пилота первый месяц бесплатно.</p>
   </div>
@@ -271,7 +282,7 @@ form .btn{background:var(--wall);color:#fff;grid-column:1/-1;justify-self:start}
       <div class="f"><label for="name">Имя</label><input id="name" name="name" autocomplete="name" required></div>
       <div class="f"><label for="company">Компания</label><input id="company" name="company" autocomplete="organization" required></div>
       <div class="f"><label for="sector">Отрасль</label><select id="sector" name="sector"><option>Бухгалтерия</option><option>Клиника</option><option>Салон красоты</option><option>Юристы и консалтинг</option><option>Таможня и открытие бизнеса</option><option>Автосервис</option><option>Другое</option></select></div>
-      <div class="f"><label for="plan">Тариф</label><select id="plan" name="plan"><option>Пока не знаю</option><option>Старт</option><option>Бизнес</option><option>Про</option></select></div>
+      <div class="f"><label for="plan">Тариф</label><select id="plan" name="plan"><option>Пока не знаю</option><option>Старт</option><option>Бизнес</option><option>Про</option><option>Внедрение под ключ</option></select></div>
       <div class="f"><label for="phone">Телефон или MAX</label><input id="phone" name="phone" type="tel" autocomplete="tel" inputmode="tel" required></div>
       <div class="f"><label for="city">Город</label><input id="city" name="city" autocomplete="address-level2"></div>
       <div class="f w"><label for="msg">Что хотите доверить Окошку?</label><textarea id="msg" name="msg" placeholder="Например: отвечать на вопросы о ценах и записывать клиентов вечером и в выходные"></textarea></div>
