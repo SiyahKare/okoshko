@@ -2,7 +2,7 @@
 
 ИИ-администратор для малого бизнеса с живым демо на трёх языках (RU / EN / TR).
 
-> Продукт [SiyahKare](https://siyahkare.com) · Статус: работает · [Демо](https://okoshko.siyahkare.workers.dev) · [Страница продукта](https://siyahkare.com/#/products/okoshko)
+> Продукт [SiyahKare](https://siyahkare.com) · Статус: работает · [Демо](https://okoshko.siyahkare.com) · [Страница продукта](https://siyahkare.com/#/products/okoshko)
 
 - `public/index.html` — сайт на русском (мастер). `public/en/`, `public/tr/` — генерируются: `python3 build.py` (переводы в `build.py`; сборка падает, если остался непереведённый русский текст).
 - `src/worker.js` — `POST /api/chat`: живой демо ИИ-администратора «СмолБизнес».
