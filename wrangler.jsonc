@@ -13,5 +13,16 @@
   "ratelimits": [
     { "name": "RL", "namespace_id": "1001", "simple": { "limit": 15, "period": 60 } }
   ],
-  "observability": { "enabled": true }
+  "observability": { "enabled": true },
+  // Settings for PR preview builds (npx wrangler preview). Same non-secret
+  // values as production; previews use their own rate-limit counter.
+  "previews": {
+    "vars": {
+      "LLM_BASE_URL": "https://api.openai.com/v1",
+      "LLM_MODEL": "gpt-5-mini"
+    },
+    "ratelimits": [
+      { "name": "RL", "namespace_id": "1002", "simple": { "limit": 15, "period": 60 } }
+    ]
+  }
 }
