@@ -3,11 +3,12 @@
   "main": "src/worker.js",
   "compatibility_date": "2026-12-01",
   "assets": { "directory": "./public" },
-  // Non-secret settings. The API key is a secret: set LLM_API_KEY in the
-  // Cloudflare dashboard (Worker → Settings → Variables and Secrets), never here.
+  // Keep variables set in the Cloudflare dashboard when a push redeploys the Worker.
+  "keep_vars": true,
+  // Secrets, set in the Cloudflare dashboard (Settings → Variables and Secrets), never here:
+  //   YANDEX_API_KEY, YANDEX_FOLDER_ID
   "vars": {
-    "LLM_BASE_URL": "https://api.openai.com/v1",
-    "LLM_MODEL": "gpt-5-mini"
+    "YANDEX_MODEL": "aliceai-llm-flash"
   },
   // 15 demo requests per minute per visitor IP.
   "ratelimits": [
@@ -17,10 +18,7 @@
   // Settings for PR preview builds (npx wrangler preview). Same non-secret
   // values as production; previews use their own rate-limit counter.
   "previews": {
-    "vars": {
-      "LLM_BASE_URL": "https://api.openai.com/v1",
-      "LLM_MODEL": "gpt-5-mini"
-    },
+    "vars": { "YANDEX_MODEL": "aliceai-llm-flash" },
     "ratelimits": [
       { "name": "RL", "namespace_id": "1002", "simple": { "limit": 15, "period": 60 } }
     ]

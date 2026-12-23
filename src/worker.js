@@ -3,12 +3,12 @@
 //   -> { reply: string, handoff: boolean }
 // Static files in /public are served by the assets binding before this code runs.
 //
-// The model call uses the OpenAI-compatible Chat Completions format, so the same
-// code works with OpenAI (demo) and Yandex AI Studio (production) by changing
-// LLM_BASE_URL / LLM_MODEL / LLM_API_KEY (+ LLM_PROJECT for the Yandex folder).
+// The answers come from Yandex AI Studio (Alice AI), connected the same way as the
+// SmolBiz site assistant. Secrets: YANDEX_API_KEY, YANDEX_FOLDER_ID. Setting: YANDEX_MODEL.
 
 import { KNOWLEDGE_RU, KNOWLEDGE_EN } from "./knowledge.js";
 
+const YANDEX_URL = "https://llm.api.cloud.yandex.net/foundationModels/v1/completion";
 const MAX_TURNS = 12;          // messages accepted per request (user + assistant)
 const MAX_CHARS = 600;         // per user message
 const HANDOFF = "[[ПЕРЕДАТЬ]]";
@@ -51,19 +51,28 @@ function cleanMessages(input) {
 }
 
 async function callModel(env, msgs, system) {
-  const base = (env.LLM_BASE_URL || "https://api.openai.com/v1").replace(/\/$/, "");
-  const model = env.LLM_MODEL || "gpt-5-mini";
-  const body = { model, messages: [{ role: "system", content: system }, ...msgs] };
-  if (base.includes("openai.com") && /^gpt-5/.test(model)) body.reasoning_effort = "minimal";
-  const headers = { "content-type": "application/json", authorization: `Bearer ${env.LLM_API_KEY}` };
-  if (env.LLM_PROJECT) headers["OpenAI-Project"] = env.LLM_PROJECT;
-  const r = await fetch(`${base}/chat/completions`, { method: "POST", headers, body: JSON.stringify(body) });
-  if (!r.ok) {
-    const detail = (await r.text()).slice(0, 300);
-    throw new Error(`model ${r.status}: ${detail}`);
-  }
+  const r = await fetch(YANDEX_URL, {
+    method: "POST",
+    headers: {
+      "content-type": "application/json",
+      authorization: `Api-Key ${env.YANDEX_API_KEY}`,
+      "x-folder-id": env.YANDEX_FOLDER_ID,
+      "x-data-logging-enabled": "false",
+    },
+    body: JSON.stringify({
+      modelUri: `gpt://${env.YANDEX_FOLDER_ID}/${env.YANDEX_MODEL || "aliceai-llm-flash"}/latest`,
+      completionOptions: { stream: false, temperature: 0.3, maxTokens: "500" },
+      messages: [{ role: "system", text: system }, ...msgs.map((m) => ({ role: m.role, text: m.content }))],
+    }),
+    signal: AbortSignal.timeout(15000),
+    redirect: "manual",
+  });
+  // Status only: no visitor text or key in the logs. 401 key, 403 role, 400 folder or model name.
+  if (!r.ok) throw new Error(`yandex ${r.status}`);
   const data = await r.json();
-  return String(data?.choices?.[0]?.message?.content || "").trim();
+  const text = String(data?.result?.alternatives?.[0]?.message?.text || "").trim();
+  if (!text) throw new Error("yandex empty answer");
+  return text;
 }
 
 export default {
@@ -72,7 +81,11 @@ export default {
     if (url.pathname !== "/api/chat") return new Response("Not found", { status: 404 });
     if (request.method !== "POST") return json({ error: "method" }, 405);
 
-    if (!env.LLM_API_KEY) return json({ error: "not_configured" }, 503);
+    // Only our own pages may spend the model quota.
+    const origin = request.headers.get("origin");
+    if (origin && origin !== url.origin) return json({ error: "origin" }, 403);
+
+    if (!env.YANDEX_API_KEY || !env.YANDEX_FOLDER_ID) return json({ error: "not_configured" }, 503);
 
     if (env.RL) {
       const ip = request.headers.get("cf-connecting-ip") || "anon";

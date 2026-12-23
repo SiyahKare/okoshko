@@ -8,17 +8,15 @@
 - `src/worker.js` — `POST /api/chat`: живой демо ИИ-администратора «СмолБизнес».
 - `src/knowledge.js` — база знаний демо: публичный текст сайта smolbiz.siyahkare.workers.dev (RU и EN). Бот отвечает на языке клиента: русский, английский, турецкий.
 
-Модель вызывается в формате OpenAI Chat Completions, поэтому тот же код работает
-с OpenAI (демо) и Yandex AI Studio (рабочая версия): меняются только переменные.
+Отвечает Alice AI LLM Flash через Yandex AI Studio, подключение такое же, как у ассистента СмолБизнес.
 
 | Переменная | Где | Значение |
 | --- | --- | --- |
-| `LLM_API_KEY` | секрет в Cloudflare (Settings → Variables and Secrets) | ключ API |
-| `LLM_BASE_URL` | `wrangler.jsonc` | `https://api.openai.com/v1` |
-| `LLM_MODEL` | `wrangler.jsonc` | `gpt-5-mini` |
-| `LLM_PROJECT` | необязательно | для Yandex — ID каталога |
+| `YANDEX_API_KEY` | секрет в Cloudflare (Settings → Variables and Secrets) | API-ключ сервисного аккаунта с ролью `ai.languageModels.user` |
+| `YANDEX_FOLDER_ID` | секрет в Cloudflare | ID каталога Yandex Cloud |
+| `YANDEX_MODEL` | `wrangler.jsonc` | `aliceai-llm-flash` |
 
-Без `LLM_API_KEY` демо отвечает «скоро заработает», сайт работает как обычно.
+Без двух секретов демо отвечает «скоро заработает», сайт работает как обычно. Тест: `node test/worker.test.mjs`.
 Лимит: 15 запросов в минуту с одного IP, 8 вопросов за сессию в браузере.
 
 Деплой: Cloudflare Workers Builds, `npx wrangler deploy` при пуше в `main`.
