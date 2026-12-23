@@ -11,11 +11,13 @@
 <link rel="alternate" hreflang="en" href="https://okoshko.siyahkare.workers.dev/en/">
 <link rel="alternate" hreflang="tr" href="https://okoshko.siyahkare.workers.dev/tr/">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Geologica:wght@500;600&family=Golos+Text:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Geologica:wght@400;500;600&family=Golos+Text:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
 /* IDEA an office facade at night: every window is dark, one is lit and still answering clients.
    Keep the compressed page under 12 KB: Russian ISPs cut Cloudflare responses at about 16 KB. */
 :root{color-scheme:light dark;--bg:light-dark(#fff,#0e1729);--ink:light-dark(#14213d,#edf1f9);--soft:light-dark(#4a5670,#adb8cf);--mist:light-dark(#eef2f8,#14203a);--line:light-dark(#d3dbe8,#2b3a5a);--act:light-dark(#2456c9,#8fb0ff);--on:light-dark(#fff,#0e1729);--night:#14213d;--pane:#1f3056;--lamp:#ffcf6b}
+/* Golos Text draws ğ without its breve */
+:lang(tr){font-family:Geologica,sans-serif!important}
 *{box-sizing:border-box;min-width:0}
 html{scroll-behavior:smooth;scroll-padding-top:24px}
 body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 "Golos Text",system-ui,sans-serif;overflow-x:clip}
