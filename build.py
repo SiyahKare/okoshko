@@ -239,6 +239,23 @@ T = [
  ("Есть время в субботу?", "Any time on Saturday?", "Cumartesi uygun saat var mı?"),
  ("В субботу свободно в 10:00 и 13:00. Записать на 10:00?", "Saturday 10:00 am and 1:00 pm are free. Book 10:00 am?", "Cumartesi 10:00 ve 13:00 boş. 10:00'a yazayım mı?"),
  ("Записал. Напомню в пятницу вечером.", "Booked. I'll remind you on Friday evening.", "Yazdım. Cuma akşamı hatırlatırım."),
+ # night-window redesign
+ ('Окошко: ИИ-администратор для малого бизнеса', 'Okoshko: AI administrator for small businesses', 'Okoshko: küçük işletmeler için yapay zekâ yöneticisi'),
+ ('Офис закрыт. Клиентам отвечают.', 'The office is closed. Clients still get answers.', 'Ofis kapalı. Müşteriler cevap alıyor.'),
+ ('Окошко — ИИ-администратор для малого бизнеса. Отвечает в MAX, Telegram и на сайте по вашим документам и прайсу, записывает клиентов, а сложный вопрос передаёт сотруднику.', 'Okoshko is an AI administrator for small businesses in Russia. It answers in MAX, Telegram and on your website from your documents and price list, books clients, and passes complex questions to your staff.', "Okoshko, Rusya'daki küçük işletmeler için yapay zekâ yöneticisi. MAX'ta, Telegram'da ve sitenizde belgelerinize ve fiyat listenize göre cevap verir, randevu alır, zor soruyu çalışanınıza devreder."),
+ ('Запуск за 1 день с готовым пакетом. От 7 900 ₽ в месяц.', 'Launch in 1 day with a ready package. From 7,900 ₽ per month.', "Hazır paketle 1 günde kurulum. Ayda 7.900 ₽'den başlar."),
+ ('ИИ-администратор', 'AI administrator', 'Yapay zekâ yöneticisi'),
+ ('Попробуйте живое демо', 'Try the live demo', 'Canlı demoyu deneyin'),
+ ('Сколько стоит вопрос без ответа?', 'What does an unanswered question cost?', 'Cevapsız bir soru kaça mal olur?'),
+ ('Подставьте свои цифры: сколько обращений приходит вечером и в выходные, когда ответить некому.', 'Enter your own numbers: how many enquiries arrive in the evening and at weekends, when nobody can reply.', 'Kendi rakamlarınızı girin: akşam ve hafta sonu, cevap verecek kimse yokken kaç talep geliyor?'),
+ ('Обращений в нерабочее время за неделю', 'Enquiries outside working hours per week', 'Haftada mesai dışı talep'),
+ ('Из них обычно становятся клиентами', 'Of these, usually become clients', 'Genelde müşteriye dönüşen oran'),
+ ('Средний чек', 'Average sale', 'Ortalama satış tutarı'),
+ ('Под вопросом в месяц', 'At stake per month', 'Aylık risk altındaki tutar'),
+ ('Это верхняя оценка по вашим цифрам: часть клиентов дождётся утра и без нас.', 'This is an upper estimate from your numbers: some clients will wait until morning anyway.', 'Bu, rakamlarınıza göre üst sınırdır: bazı müşteriler sabahı zaten bekler.'),
+ ('Больше, чем стоит тариф «Бизнес»: 17 900 ₽ в месяц.', 'More than the Business plan costs: 17,900 ₽ per month.', 'Business paketinin aylık 17.900 ₽ ücretinden fazla.'),
+ ('Больше, чем стоит тариф «Старт»: 7 900 ₽ в месяц.', 'More than the Start plan costs: 7,900 ₽ per month.', 'Start paketinin aylık 7.900 ₽ ücretinden fazla.'),
+ ('Меньше самого доступного тарифа. Скорее всего, Окошко вам пока не нужно.', "Less than the cheapest plan. You probably don't need Okoshko yet.", "En uygun paketten az. Okoshko'ya muhtemelen henüz ihtiyacınız yok."),
 ]
 
 CYR = re.compile(r"[А-Яа-яЁё]")
